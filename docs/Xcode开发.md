@@ -43,9 +43,9 @@ Debug 的 `--validate-life-preview <输出目录>` 使用独立UserDefaults与�
 
 工程默认使用 **Sign to Run Locally** 的本地临时签名，没有指定 Apple Team，不修改 Apple 账户。无需在本轮配置公开发布证书。正式发布时再配置 Developer ID 和公证。
 
-`bash scripts/build-app.sh` 已改为调用同一个 Xcode App 方案的 Release 构建，输出 `dist/DSH Always On.app`；已有试用 App 会保留为 previous 备份。
+`bash scripts/build-app.sh` 已改为调用同一个 Xcode App 方案的 Release 构建，输出 `dist/DSH Always On.app`；已有试用 App 会保留为 ZIP 备份。
 
-`bash scripts/build-dmg.sh` 继续将这个 App 制作为安装包。日常调试使用 Xcode Run，不需要每次制作 DMG。
+`bash scripts/build-dmg.sh` 会先从当前源码构建 Release App，再用当前 Python 环境中的 `dmgbuild` 制作安装包。安装窗口背景与布局由 `scripts/dmg/` 提供。日常调试使用 Xcode Run，不需要每次制作 DMG。
 
 ## 运行注意
 

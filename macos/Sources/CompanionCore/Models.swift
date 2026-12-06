@@ -86,6 +86,9 @@ public struct SessionStore: Codable, Sendable {
     public init() {}
     public var unreadCount: Int { Set(notices.filter { !$0.read }.map { $0.instanceId + ":" + $0.sessionId }).count }
     public var orderedSessions: [SessionRecord] { sessions.values.sorted { $0.updatedAt > $1.updatedAt } }
+    public func workingSessionCount(excluding sessionId: String) -> Int {
+        sessions.values.count { $0.id != sessionId && $0.available != false && $0.state == .working }
+    }
     public func unreadIDs(sessionId: String) -> Set<String> { Set(notices.filter { $0.sessionId == sessionId && !$0.read }.map(\.id)) }
     public func latestNotice(sessionId: String) -> Notice? { notices.last { $0.sessionId == sessionId } }
 
@@ -172,7 +175,7 @@ public struct SessionStore: Codable, Sendable {
             return notice != nil
         }
         func rank(_ r: SessionRecord) -> Int {
-            switch r.state { case .waiting: return 5; case .error: return showsFeedback(r) ? 4 : 0; case .success: return showsFeedback(r) ? 3 : 0; case .working: return 2; case .idle: return 0 }
+            switch r.state { case .waiting: return 5; case .error: return showsFeedback(r) ? 4 : 0; case .working: return 3; case .success: return showsFeedback(r) ? 2 : 0; case .idle: return 0 }
         }
         return sessions.values.filter { $0.available != false && rank($0) > 0 }.max { a, b in rank(a) == rank(b) ? a.updatedAt < b.updatedAt : rank(a) < rank(b) }
     }

@@ -29,6 +29,15 @@ struct MainView: View {
                         }
                         else { Button("启用集成") { model.enableIntegration() }.buttonStyle(.borderedProminent) }
                     }
+                    if let feedback = model.integrationFeedback {
+                        HStack(alignment: .top) {
+                            Label(feedback, systemImage: "info.circle").font(.callout)
+                            Spacer()
+                            Button { model.integrationFeedback = nil } label: { Image(systemName: "xmark") }
+                                .buttonStyle(.plain).accessibilityLabel("关闭集成提示")
+                        }
+                        .padding(8).background(.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                    }
                     HStack { Text("配置目录：\(model.dshHome)").font(.caption).foregroundStyle(.secondary).lineLimit(1); Spacer(); Button("选择目录…") { model.chooseHome() }.font(.caption) }
                     if model.connected && !model.clientConnected { Text("等待 DSH 界面连接后，才能准确跳回会话。").font(.caption).foregroundStyle(.orange) }
                 }.padding(5)
@@ -271,7 +280,8 @@ struct BubbleView: View {
                     Spacer(minLength: 20)
                 }.foregroundStyle(accent)
                 Text(notice.title).font(.system(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
-                Text(notice.summary).font(.system(size: 12)).lineSpacing(2).lineLimit(3)
+                Text(isPreview ? notice.summary : model.bubbleSummary(for: notice))
+                    .font(.system(size: 12)).lineSpacing(2).lineLimit(3)
                 Spacer(minLength: 0)
                 HStack(spacing: 4) {
                     Text(isPreview ? "气泡样例 · 点击结束桌面测试" : "点击回到会话"); Image(systemName: "arrow.up.right")

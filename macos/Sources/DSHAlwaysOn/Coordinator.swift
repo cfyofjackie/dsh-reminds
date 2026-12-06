@@ -62,8 +62,9 @@ struct Endpoint: Codable {
     @Published var bubbleTailSide: BubbleTailSide = .right
     @Published var bubbleTailOffset: CGFloat = 118
     @Published var integrationEnabled = false
+    @Published var integrationFeedback: String?
     @Published var dshHome: String {
-        didSet { preferences.set(dshHome, forKey: "dshHome"); if !previewOnly { refreshIntegration() } }
+        didSet { preferences.set(dshHome, forKey: "dshHome"); integrationFeedback = nil; if !previewOnly { refreshIntegration() } }
     }
     var petController: PetController?
     var showMain: () -> Void = {}
@@ -252,6 +253,11 @@ struct Endpoint: Codable {
         return mode == .pet ? bubble : nil
     }
     var isBubblePreview: Bool { bubblePreviewEnabled || (animationPreview.enabled && previewBubbleKind != nil) }
+    func bubbleSummary(for notice: Notice) -> String {
+        guard connected, notice.state == .success else { return notice.summary }
+        let count = store.workingSessionCount(excluding: notice.sessionId)
+        return count > 0 ? "此会话已完成，另有 \(count) 个会话正在工作。" : notice.summary
+    }
     var hasPresentationFeedback: Bool { visibleBubble != nil || foregroundFeedback != nil || animationPreview.enabled }
     var versionLabel: String {
         let info = Bundle.main.infoDictionary ?? [:]
@@ -356,8 +362,13 @@ struct Endpoint: Codable {
     }
     func enableIntegration() {
         guard !previewOnly else { return }
+        let wasEnabled = integrationEnabled
         do {
-            guard dshVersion == "0.2.0-rc.2" else { throw AppFailure.message("当前试用版已验证 DeepSeek Harness 0.2.0-rc.2。未找到这个版本，请检查 DSH 安装；其他版本尚待兼容验证。") }
+            guard let dshVersion else { throw AppFailure.message("没有找到 DeepSeek Harness 桌面版。请把 DSH 安装到「应用程序」后再试。") }
+            let supportedVersions = ["0.2.2-rc.5", "0.2.0-rc.2"]
+            guard supportedVersions.contains(dshVersion) else {
+                throw AppFailure.message("检测到 DeepSeek Harness \(dshVersion)。当前支持 \(supportedVersions.joined(separator: "、"))。")
+            }
             guard FileManager.default.fileExists(atPath: patchURL.deletingLastPathComponent().appendingPathComponent("package.json").path) else { throw AppFailure.message("尚未找到桌面版 DSH 配置。请先启动 DSH 一次，或选择正确的配置目录。") }
             guard let bundled = Bundle.main.resourceURL?.appendingPathComponent("plugin"), FileManager.default.fileExists(atPath: bundled.appendingPathComponent("lib/index.js").path) else { throw AppFailure.message("安装包缺少内置集成，请使用构建完成的 App。") }
             let destination = Self.directory.appendingPathComponent("plugin-v0.1.0", isDirectory: true)
@@ -380,8 +391,11 @@ struct Endpoint: Codable {
                 if !old.isEmpty { try old.write(to: patchURL.appendingPathExtension("always-on-backup-\(UUID().uuidString)"), atomically: true, encoding: .utf8) }
                 try new.write(to: patchURL, atomically: true, encoding: .utf8)
             }
-            refreshIntegration(); feedback = "集成已启用，无需单独安装插件。若本次更新了集成，请在方便时重新打开 DSH，使新版本生效。"
-        } catch { feedback = readable(error) }
+            refreshIntegration()
+            integrationFeedback = wasEnabled
+                ? "集成已更新。等当前任务结束后，请重新打开 DeepSeek Harness。"
+                : "集成已启用。请查看上方的连接状态。"
+        } catch { integrationFeedback = readable(error) }
     }
     func disableIntegration() {
         guard !previewOnly else { return }
@@ -389,11 +403,15 @@ struct Endpoint: Codable {
             let old = try String(contentsOf: patchURL, encoding: .utf8)
             var new = try IntegrationPatch.removing(from: old)
             if new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { new = "[]\n" }
-            if new == old { return }
+            if new == old {
+                refreshIntegration()
+                integrationFeedback = "集成已移除。"
+                return
+            }
             try old.write(to: patchURL.appendingPathExtension("always-on-backup-\(UUID().uuidString)"), atomically: true, encoding: .utf8)
             try new.write(to: patchURL, atomically: true, encoding: .utf8)
-            refreshIntegration(); feedback = "集成已移除，其他 DSH 配置已保留。"
-        } catch { feedback = readable(error) }
+            refreshIntegration(); integrationFeedback = "集成已移除。"
+        } catch { integrationFeedback = readable(error) }
     }
     func setLogin(_ enabled: Bool) {
         guard !previewOnly else { return }
@@ -484,6 +502,7 @@ struct Endpoint: Codable {
                 guard (response as? HTTPURLResponse)?.statusCode == 200, body.count <= 4_000_000 else { throw AppFailure.message("连接校验失败，请重新启用集成。") }
                 let feed = try JSONDecoder().decode(BridgeFeed.self, from: body)
                 var candidate = store
+                let wasWorking = taskState == .working
                 let new = try candidate.apply(feed)
                 try save(candidate)
                 store = candidate
@@ -497,7 +516,11 @@ struct Endpoint: Codable {
                 for notice in new where viewStatus?.eligible(sessionId: notice.sessionId, foreground: dshForeground, now: now) == true {
                     pendingFeedbackIDs.insert(notice.id)
                 }
-                reconcileResolved(); updatePresentation()
+                reconcileResolved()
+                if !wasWorking, taskState == .working, let foregroundFeedback, foregroundFeedback.state == .success {
+                    scheduleForegroundExpiration(foregroundFeedback)
+                }
+                updatePresentation()
                 for notice in new { route(notice) }
                 if let id = viewStatus?.sessionId, !store.unreadIDs(sessionId: id).isEmpty { confirmViewing(id) }
                 scheduleFeedbackExpiration()
@@ -556,7 +579,12 @@ struct Endpoint: Codable {
     }
     private func scheduleForegroundExpiration(_ notice: Notice) {
         foregroundFeedbackTask?.cancel()
-        if let delay = reminderRetention.seconds { foregroundFeedbackTask = Task {
+        var duration = reminderRetention.seconds
+        if notice.state == .success && taskState == .working {
+            let cycle = CharacterArtwork.shared.manifest?.motion(for: .success)?.duration ?? 1
+            duration = min(duration ?? cycle, cycle)
+        }
+        if let delay = duration { foregroundFeedbackTask = Task {
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled, foregroundFeedback?.id == notice.id else { return }
             foregroundFeedback = nil; updatePresentation()
@@ -662,12 +690,20 @@ struct Endpoint: Codable {
         let run = UUID().uuidString, waits = state == .waiting ? [["actionId": run, "reason": "approval"]] : []
         let record: [String: Any] = ["sessionId": session, "title": "停留时间演示", "runId": run,
                                    "state": state.rawValue, "activeWaits": waits, "updatedAt": timestamp]
+        let eventType: String
+        switch state {
+        case .idle: eventType = "session.stopped"
+        case .working: eventType = "session.started"
+        case .waiting: eventType = "session.waiting"
+        case .success: eventType = "task.succeeded"
+        case .error: eventType = "task.failed"
+        }
         let event: [String: Any] = ["protocolVersion": "1.0", "eventId": run, "source": "deepseek-harness",
             "instanceId": "retention-preview", "sourceEpoch": "preview", "sequence": next,
             "sessionId": session, "title": "停留时间演示", "runId": run, "state": state.rawValue,
             "activeWaits": waits, "updatedAt": timestamp,
-            "type": state == .waiting ? "session.waiting" : state == .error ? "task.failed" : "task.succeeded",
-            "occurredAt": "preview", "summary": state.label + " · 点击可模拟成功打开", "notify": true]
+            "type": eventType, "occurredAt": "preview", "summary": state.label + " · 点击可模拟成功打开",
+            "notify": [.waiting, .success, .error].contains(state)]
         do {
             if store.sequence < 0 {
                 let baseline: [String: Any] = ["protocolVersion": "1.0", "instanceId": "retention-preview", "sourceEpoch": "preview",

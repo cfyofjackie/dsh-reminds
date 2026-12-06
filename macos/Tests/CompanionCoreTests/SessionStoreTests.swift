@@ -95,6 +95,26 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertNil(store.portrait(connected: true, now: 11000))
         XCTAssertEqual(store.unreadCount, 1)
     }
+    func testWorkingSessionOutranksRetainedCompletion() throws {
+        var store = SessionStore()
+        _ = try store.apply(feed(0, reset: true))
+        var completion = try feed(1, events: [event(1)], state: "success")
+        completion.sessions.append(SessionRecord(sessionId: "b", title: "B", runId: "run1", state: .working))
+        completion.sessions.append(SessionRecord(sessionId: "c", title: "C", runId: "run1", state: .working))
+        let notices = try store.apply(completion)
+        XCTAssertEqual(notices.map(\.sessionId), ["a"])
+        XCTAssertEqual(store.workingSessionCount(excluding: "a"), 2)
+        XCTAssertEqual(store.workingSessionCount(excluding: "b"), 1)
+        for retention in ReminderRetention.allCases {
+            XCTAssertEqual(store.portrait(connected: true, now: 1001, retention: retention)?.state, .working)
+        }
+        completion.events = []
+        completion.sessions.removeLast(2)
+        _ = try store.apply(completion)
+        XCTAssertEqual(store.workingSessionCount(excluding: "a"), 0)
+        XCTAssertEqual(store.portrait(connected: true, now: 1001)?.state, .success)
+        XCTAssertEqual(store.unreadCount, 1)
+    }
     func testPermanentFeedbackEndsOnReadButPreservesNewClickBoundary() throws {
         var store = SessionStore(); _ = try store.apply(feed(0, reset: true))
         _ = try store.apply(feed(1, events: [event(1)], state: "success"))
@@ -247,8 +267,11 @@ final class CharacterAnimationTests: XCTestCase {
         let selectionURL = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("playground/pet-design/production.json")
-        let selection = try JSONSerialization.jsonObject(with: Data(contentsOf: selectionURL)) as? [String: Any]
-        XCTAssertEqual(manifest.id, selection?["selected"] as? String)
+        // The local art playground is optional in a public checkout.
+        if FileManager.default.fileExists(atPath: selectionURL.path) {
+            let selection = try JSONSerialization.jsonObject(with: Data(contentsOf: selectionURL)) as? [String: Any]
+            XCTAssertEqual(manifest.id, selection?["selected"] as? String)
+        }
         XCTAssertEqual(manifest.states.reduce(0) { $0 + $1.frames.count }, 20)
         XCTAssertEqual(Set(manifest.states.map(\.state)), Set(TaskState.allCases))
         XCTAssertEqual(manifest.canvasSize, 208)

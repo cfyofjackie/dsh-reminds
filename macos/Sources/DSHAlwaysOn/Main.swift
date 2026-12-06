@@ -164,6 +164,28 @@ import CompanionCore
         model.beginBubblePreview(); model.mode = .companion
         try check(!model.bubblePreviewEnabled, "模式切换保留了测试")
         model.mode = .pet
+        model.reminderRetention = .tenSeconds
+        model.previewRetention(state: .working, session: "preview-a")
+        model.previewRetention(state: .working, session: "preview-b")
+        model.previewRetention(session: "preview-a")
+        guard let completion = model.visibleBubble else { throw AppFailure.message("双会话完成气泡未显示") }
+        try check(completion.sessionId == "preview-a" && model.displayedTaskState == .working &&
+                  model.bubbleSummary(for: completion) == "此会话已完成，另有 1 个会话正在工作。", "双会话提醒或工作动画错误")
+        model.previewRetention(state: .working, session: "preview-c")
+        try check(model.visibleBubble?.id == completion.id && model.bubbleSummary(for: completion) == "此会话已完成，另有 2 个会话正在工作。", "第三个会话开始后气泡未更新")
+        try render(HStack(spacing: 8) {
+            BubbleView(model: model, notice: completion)
+            PetView(model: model)
+        }.padding(16).background(Color.white).environment(\.colorScheme, .light), name: "parallel-completion")
+        model.previewRetention(session: "preview-b")
+        try check(model.visibleBubble?.id == completion.id && model.bubbleSummary(for: completion) == "此会话已完成，另有 1 个会话正在工作。", "后续完成覆盖了当前气泡或数量不正确")
+        model.openSession(completion.sessionId)
+        try check(model.store.unreadIDs(sessionId: "preview-a").isEmpty &&
+                  !model.store.unreadIDs(sessionId: "preview-b").isEmpty &&
+                  model.visibleBubble?.sessionId == "preview-b" && model.displayedTaskState == .working, "打开首条提醒后，后续提醒或工作状态错误")
+        model.previewRetention(session: "preview-c")
+        try check(model.displayedTaskState == .success &&
+                  model.visibleBubble.map { model.bubbleSummary(for: $0) == $0.summary } == true, "全部完成后仍显示有会话工作")
         for dark in [false, true] {
             if let image = CompanionBrand.menuImage() {
                 try check(image.isTemplate && image.size == NSSize(width: 18, height: 18), "菜单图标不是 18 pt 模板")
