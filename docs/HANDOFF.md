@@ -16,7 +16,7 @@
 - 当前运行资源仍5任务状态20帧 + 四生活79姿势：吃饭、扔鲸鱼、摸头开心、摸鲸鱼。正式生产素材未改，原PNG / 图集 / Godot / 归档 / 参考图 / 其他session文件与服务不处理。
 - 认可新动作的正式接入记录见[生活动作清单](tasks/2026-10-06-认可摸鱼动画接入App.md)；工作中不摸鱼，待机5 / 10秒随机生活动作，无鼠标互动。
 - Godot v7 / v7-static 视觉未通过，仅候选与诊断；不能混入纯桌宠随机播放。[探索清单](tasks/2026-10-03-桌宠形象与动画探索.md)与本地诊断保留，骨骼路线暂停。
-- [公开仓库](https://github.com/cfyofjackie/dsh-always-on)main已更新，[v0.2.0试用版](https://github.com/cfyofjackie/dsh-always-on/releases/tag/v0.2.0)已发布；[本轮收尾](tasks/2026-10-08-现有功能复查与发布收尾.md)5/5，tag120c3a2，公开附件未登录下载和SHA通过。原可靠性真实验收仍4/7。
+- [公开仓库](https://github.com/cfyofjackie/dsh-reminds)main已更新，[v0.2.0试用版](https://github.com/cfyofjackie/dsh-reminds/releases/tag/v0.2.0)已发布；[本轮收尾](tasks/2026-10-08-现有功能复查与发布收尾.md)5/5，tag120c3a2，公开附件未登录下载和SHA通过。原可靠性真实验收仍4/7。
 - 原V0.1插件真实更新 / 移除、五类真实事件、多显示器验收仍有效；Native横幅 / 权限 / 角标相关条目因需求取消，不计当前待办。
 - 伴侣列表提供手动标已读，旧“可见摘要自动已读”尚未实现，留历史清单；仅打开设置不能清全部未读。
 - macOS14+ / Apple Silicon、DSH0.2.0-rc.2；无Developer ID公证、Intel / Universal或自动更新。

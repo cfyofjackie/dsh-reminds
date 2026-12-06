@@ -12,7 +12,7 @@
 - CUA此次能读取DSH，但三次读取桌宠均native pipe closed，包括独立bundle ID的隔离App。仅结束并清本轮测试副本，不绕过失败工具控制UI、不停止真实App / DSH。跳转沿用既有实测和协议检查，此次未操作真实任务跳转、全屏、锁屏或多显示器，不能宣称现场通过。
 - 从120c3a2公开源快照独立构建App / DMG成功，不包含实验室或归档。严格签名、arm64、版本 / LSUIElement、44角色及3插件文件通过；只读挂载最终16.70MiB DMG，内部App与测试产物逐字节一致，包含使用说明和Applications链接，成功staging无遗留；只卸载本轮挂载，用户原DMG未动。
 - 最终附件`DSH-Always-On-0.2.0-arm64.dmg`，SHA-256为`f8ea1d7210e74c4c459aa216ada644eec31bc917777e906c726e19e465ed92c5`；本地`dist/release-0.2.0/`含DMG、SHA256SUMS及公开源TAR。新建构建 / 下载检查目录已清除，历史备份保留；日志在`/tmp/dsh-release-*.log`及`dist/ReleaseValidation/`，不进入Git。
-- 已推送main并发布[v0.2.0预发布](https://github.com/cfyofjackie/dsh-always-on/releases/tag/v0.2.0)，tag为120c3a2，发布后的main只增记录、运行代码与tag无差异。公开树134文件不含实验 / 归档 / 构建，新增历史130个blob范围与敏感模式检查通过。未登录重新下载DMG及校验文件，17513487字节与上述SHA一致，两个公开附件可访问；不以发布成功替代实机三项验收。
+- 已推送main并发布[v0.2.0预发布](https://github.com/cfyofjackie/dsh-reminds/releases/tag/v0.2.0)，tag为120c3a2，发布后的main只增记录、运行代码与tag无差异。公开树134文件不含实验 / 归档 / 构建，新增历史130个blob范围与敏感模式检查通过。未登录重新下载DMG及校验文件，17513487字节与上述SHA一致，两个公开附件可访问；不以发布成功替代实机三项验收。
 
 ## 双用途与提醒可靠性（2026-10-08）
 
@@ -53,7 +53,7 @@
 - 本轮 Swift 核心 38 项、Node 31 项和 TypeScript 检查通过。工作区及仅包含 88 个公开文件的独立副本 Release 构建通过，独立副本无旧实验室 / Godot / 归档，素材同步脚本回退检查通过。
 - 独立构建严格签名验证、角色素材检查通过：A 均衡 Q 版、5 状态、20 帧、208 pt、透明命中区域。host / client 与该副本插件编译输出一致，生产源码 / 脚本 / 配置 / 素材与待提交文件一致。
 - DMG 内部校验通过，下载附件 7,578,080 字节，SHA-256 `cf6546bd513cb654a27bde50591824e645a9d7ed5809acf4819d2cb84d8a41eb`。采用本地临时签名，未获得 Developer ID 公证。
-- [公开仓库](https://github.com/cfyofjackie/dsh-always-on) 的 main 文件树与本地提交 88 文件一致，无旧实验 / 归档，公开页面 HTTP 200。[v0.1.0](https://github.com/cfyofjackie/dsh-always-on/releases/tag/v0.1.0) 为非草稿预发布，附件名 / 大小 / 服务端摘要正确；匿名重新下载 DMG 后 SHA-256 一致。构建源码对应 `292c855a786f291155d95bc642ba639605a980cc`。
+- [公开仓库](https://github.com/cfyofjackie/dsh-reminds) 的 main 文件树与本地提交 88 文件一致，无旧实验 / 归档，公开页面 HTTP 200。[v0.1.0](https://github.com/cfyofjackie/dsh-reminds/releases/tag/v0.1.0) 为非草稿预发布，附件名 / 大小 / 服务端摘要正确；匿名重新下载 DMG 后 SHA-256 一致。构建源码对应 `292c855a786f291155d95bc642ba639605a980cc`。
 - 旧归档 ZIP、归档索引与原参考图哈希未变；不修改另一会话实验室、已安装 App、DSH 集成配置、任务或系统权限。前台 / 真实全屏等功能仍按下面记录保留待验收状态。
 
 ## 气泡外观、智能提醒与图标（2026-10-04）

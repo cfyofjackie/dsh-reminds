@@ -1,12 +1,12 @@
-# DSH Always On
+# DSH Reminds
 
-一只住在 macOS 桌面边缘的小桌宠。DeepSeek Harness 的任务跑完了，或正等你确认，它会用动作和气泡提醒你。点一下气泡，就能回到对应会话。
+DSH Always On 是一只住在 macOS 桌面边缘的小桌宠。DeepSeek Harness 的任务跑完了，或正等你确认，它会用动作和气泡提醒你。点一下气泡，就能回到对应会话。
 
 <p align="center"><img src="macos/Resources/characters/idle.png" width="180" alt="DS 娘桌宠和小鲸鱼"></p>
 
 ## 下载试用
 
-[下载试用版](https://github.com/cfyofjackie/dsh-always-on/releases) · [安装与使用说明](docs/使用说明.md)
+[下载 v0.2.1 试用版](https://github.com/cfyofjackie/dsh-reminds/releases/tag/v0.2.1) · [所有版本](https://github.com/cfyofjackie/dsh-reminds/releases) · [安装与使用说明](docs/使用说明.md)
 
 1. 在 Release 中下载 Apple Silicon 版 DMG，将 App 拖入「应用程序」。支持 macOS 14+ 和 M 系列 Mac。
 2. 打开 App，在顶部菜单栏进入设置，选择「纯桌宠陪伴」或「任务通知伙伴」。
@@ -47,4 +47,4 @@ npm --prefix plugin test
 
 [技术架构](docs/ARCHITECTURE.md) · [事件协议](docs/EVENTS.md) · [Xcode 开发](docs/Xcode开发.md)
 
-欢迎在 [Issues](https://github.com/cfyofjackie/dsh-always-on/issues) 反馈。请附上 macOS 版本、芯片、DSH 版本和复现步骤，并遮住截图里的私人信息。DSH Always On 是独立桌面伴侣项目。
+欢迎在 [Issues](https://github.com/cfyofjackie/dsh-reminds/issues) 反馈。请附上 macOS 版本、芯片、DSH 版本和复现步骤，并遮住截图里的私人信息。DSH Always On 是独立桌面伴侣项目。
